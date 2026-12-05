@@ -31,13 +31,14 @@ async function loadTrainBookings(trainId: string): Promise<{
   let response: Response
   try {
     response = await fetchApi(
-      `/api/v1/bookings?trainId=${trainId}&page=1&pageSize=100`
+      `/api/v1/bookings/train/${trainId}?page=1&pageSize=100`
     )
   } catch {
     return {
       bookings: [],
       totalItems: 0,
-      error: "Could not reach the API. Check that it is running, then try again.",
+      error:
+        "Could not reach the API. Check that it is running, then try again.",
     }
   }
 

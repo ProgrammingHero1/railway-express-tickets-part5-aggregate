@@ -21,6 +21,14 @@ bookingRouter.get(
   bookingController.listBookings
 );
 
+// Staff load every booking for one train. The existing list handler validates
+// the id, pagination, and session, and only reads the bookings collection.
+bookingRouter.get(
+  "/train/:trainId",
+  requireRole("OPERATOR", "ADMIN"),
+  bookingController.listBookings
+);
+
 // A Passenger may read only their own booking; Staff may read any booking.
 // Ownership is enforced by the booking service, not the route.
 bookingRouter.get(

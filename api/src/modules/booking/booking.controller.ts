@@ -223,7 +223,7 @@ const listBookings = async (req: Request, res: Response) => {
     return;
   }
 
-  const trainIdValue = req.query.trainId;
+  const trainIdValue = req.params.trainId ?? req.query.trainId;
   let trainId: string | undefined;
   if (trainIdValue !== undefined) {
     if (
