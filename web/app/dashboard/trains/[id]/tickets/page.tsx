@@ -28,47 +28,11 @@ async function loadTrainBookings(trainId: string): Promise<{
   totalItems: number
   error: string | null
 }> {
+  let response: Response
   try {
-    const response = await fetchApi(
+    response = await fetchApi(
       `/api/v1/bookings?trainId=${trainId}&page=1&pageSize=100`
     )
-
-    if (response.status === 401) {
-      redirect("/sign-in")
-    }
-    if (response.status === 403) {
-      redirect("/dashboard")
-    }
-    if (!response.ok) {
-      return {
-        bookings: [],
-        totalItems: 0,
-        error: "Could not load tickets for this train. Try refreshing.",
-      }
-    }
-
-    const body = await response.json().catch(() => null)
-    const rows: unknown[] = Array.isArray(body?.data) ? body.data : []
-    const bookings = rows
-      .map(normalizeBooking)
-      .filter((booking): booking is BookingDetail => booking !== null)
-
-    if (rows.length > 0 && bookings.length === 0) {
-      return {
-        bookings: [],
-        totalItems: 0,
-        error: "The booking response was not in the expected format.",
-      }
-    }
-
-    const totalItems =
-      typeof body?.pagination?.totalItems === "number" &&
-      Number.isSafeInteger(body.pagination.totalItems) &&
-      body.pagination.totalItems >= 0
-        ? body.pagination.totalItems
-        : bookings.length
-
-    return { bookings, totalItems, error: null }
   } catch {
     return {
       bookings: [],
@@ -76,6 +40,45 @@ async function loadTrainBookings(trainId: string): Promise<{
       error: "Could not reach the API. Check that it is running, then try again.",
     }
   }
+
+  // Keep redirects outside the fetch try/catch so their control-flow errors
+  // are never swallowed as a network failure.
+  if (response.status === 401) {
+    redirect("/sign-in")
+  }
+  if (response.status === 403) {
+    redirect("/dashboard")
+  }
+  if (!response.ok) {
+    return {
+      bookings: [],
+      totalItems: 0,
+      error: "Could not load tickets for this train. Try refreshing.",
+    }
+  }
+
+  const body = await response.json().catch(() => null)
+  const rows: unknown[] = Array.isArray(body?.data) ? body.data : []
+  const bookings = rows
+    .map(normalizeBooking)
+    .filter((booking): booking is BookingDetail => booking !== null)
+
+  if (rows.length > 0 && bookings.length === 0) {
+    return {
+      bookings: [],
+      totalItems: 0,
+      error: "The booking response was not in the expected format.",
+    }
+  }
+
+  const totalItems =
+    typeof body?.pagination?.totalItems === "number" &&
+    Number.isSafeInteger(body.pagination.totalItems) &&
+    body.pagination.totalItems >= 0
+      ? body.pagination.totalItems
+      : bookings.length
+
+  return { bookings, totalItems, error: null }
 }
 
 export default async function TrainTicketsPage({
