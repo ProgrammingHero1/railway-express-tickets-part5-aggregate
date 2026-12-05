@@ -223,11 +223,30 @@ const listBookings = async (req: Request, res: Response) => {
     return;
   }
 
+  const trainIdValue = req.query.trainId;
+  let trainId: string | undefined;
+  if (trainIdValue !== undefined) {
+    if (
+      typeof trainIdValue !== "string" ||
+      !OBJECT_ID_PATTERN.test(trainIdValue)
+    ) {
+      sendError(
+        res,
+        400,
+        "VALIDATION_ERROR",
+        "trainId must be a valid 24-character hexadecimal id."
+      );
+      return;
+    }
+    trainId = trainIdValue;
+  }
+
   const result = await bookingService.listBookings({
     userId,
     role,
     page,
     pageSize,
+    ...(trainId ? { trainId } : {}),
   });
   const totalPages = Math.ceil(result.totalItems / pageSize);
 

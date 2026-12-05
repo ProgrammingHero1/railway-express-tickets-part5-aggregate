@@ -10,6 +10,7 @@ import {
   Pencil,
   Plus,
   RefreshCw,
+  Ticket,
   Trash2,
   TrainFront,
 } from "lucide-react"
@@ -170,6 +171,20 @@ export function TrainList({
                     <TableCell className="px-4 py-3.5">
                       <div className="flex items-center justify-end gap-2">
                         <Button
+                          variant="outline"
+                          size="sm"
+                          nativeButton={false}
+                          render={
+                            <Link
+                              href={`/dashboard/trains/${train.id}/tickets`}
+                            />
+                          }
+                          aria-label={`View tickets for ${train.name}`}
+                        >
+                          <Ticket aria-hidden="true" />
+                          Tickets
+                        </Button>
+                        <Button
                           type="button"
                           variant="outline"
                           size="sm"
@@ -215,10 +230,10 @@ export function TrainList({
       <div className="mt-6 flex items-start gap-3 border border-navy/15 bg-cream/60 p-4 text-sm text-navy/80">
         <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
         <div>
-          <p className="font-semibold">Actions are placeholders.</p>
+          <p className="font-semibold">Some actions are placeholders.</p>
           <p className="mt-1 text-navy/70">
-            View, update, and delete are not connected yet. They will be enabled
-            when train management is built.
+            Update and delete are not connected yet. They will be enabled when
+            train management is built.
           </p>
         </div>
       </div>

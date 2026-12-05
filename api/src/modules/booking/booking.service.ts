@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 
-import { ObjectId } from "mongodb";
+import { ObjectId, type Filter } from "mongodb";
 
 import type { Role } from "../../lib/roles.ts";
 import trainService from "../train/train.service.ts";
@@ -43,6 +43,8 @@ export interface ListBookingsQuery {
   role: Role;
   page: number;
   pageSize: number;
+  /** Optional approved `GET /bookings?trainId=` filter. */
+  trainId?: string;
 }
 
 export interface ListBookingsResult {
@@ -159,20 +161,24 @@ const listBookings = async (
   query: ListBookingsQuery
 ): Promise<ListBookingsResult> => {
   const skip = (query.page - 1) * query.pageSize;
+  const filter: Filter<Booking> = {};
 
   // Passengers are always scoped to their own session user id. Staff see all.
   if (query.role === "PASSENGER") {
-    const [bookings, totalItems] = await Promise.all([
-      bookingRepository.findByOwner(query.userId, skip, query.pageSize),
-      bookingRepository.countByOwner(query.userId),
-    ]);
-    return { bookings, totalItems };
+    filter.userId = query.userId;
+  }
+
+  // Approved filter (API_DESIGN.md 5.5). It narrows the already-scoped query,
+  // so a passenger can never use it to reach another account's bookings.
+  if (query.trainId) {
+    filter.trainId = new ObjectId(query.trainId);
   }
 
   const [bookings, totalItems] = await Promise.all([
-    bookingRepository.findAll(skip, query.pageSize),
-    bookingRepository.countAll(),
+    bookingRepository.findPage(filter, skip, query.pageSize),
+    bookingRepository.count(filter),
   ]);
+
   return { bookings, totalItems };
 };
 
