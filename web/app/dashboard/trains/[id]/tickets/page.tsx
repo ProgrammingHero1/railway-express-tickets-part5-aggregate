@@ -8,7 +8,7 @@ import { TrainTickets } from "@/components/dashboard/train-tickets"
 import { normalizeBooking, type BookingDetail } from "@/lib/bookings"
 import { fetchApi, requireRole } from "@/lib/session"
 import { loadTrains } from "@/lib/train-data"
-import type { TrainListItem } from "@/lib/trains"
+import { formatFare, type TrainListItem } from "@/lib/trains"
 
 export const metadata: Metadata = {
   title: "Tickets",
@@ -140,11 +140,7 @@ export default async function TrainTicketsPage({
             <div>
               <dt className="inline text-navy/60">Fare </dt>
               <dd className="inline font-medium text-navy">
-                {new Intl.NumberFormat("en-US", {
-                  style: "currency",
-                  currency: train.currency,
-                  minimumFractionDigits: 2,
-                }).format(train.fareMinor / 100)}
+                {formatFare(train.fareMinor, train.currency)}
               </dd>
             </div>
           </dl>
