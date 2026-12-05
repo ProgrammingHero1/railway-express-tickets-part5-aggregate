@@ -2,6 +2,7 @@ import { Router } from "express";
 
 import { requireRole } from "../../middleware/require-role.ts";
 import bookingController from "./booking.controller.ts";
+import { bookingsCollection } from "./booking.model.ts";
 
 export const bookingRouter = Router();
 
@@ -29,6 +30,30 @@ bookingRouter.get(
   bookingController.listBookings
 );
 
+bookingRouter.get('/agg', async (req, res) => {
+  const pipeline = [
+    {
+      $match: {
+        status: 'CONFIRMED'
+      }
+    }, 
+    {
+      $project: {
+        _id: 0,
+        status: 1,
+        quantity: 1
+      }
+    }
+  ]
+
+  const result = await bookingsCollection.aggregate(pipeline).toArray();
+  // const result = await bookingsCollection.find().toArray();
+  res.send(result);
+})
+
+
+
+
 // A Passenger may read only their own booking; Staff may read any booking.
 // Ownership is enforced by the booking service, not the route.
 bookingRouter.get(
@@ -36,3 +61,4 @@ bookingRouter.get(
   requireRole("PASSENGER", "OPERATOR", "ADMIN"),
   bookingController.getBooking
 );
+
