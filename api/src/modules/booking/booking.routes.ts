@@ -59,19 +59,39 @@ bookingRouter.get('/agg', async (req, res) => {
   // ]
 
 
+  // const pipeline = [
+  //   {
+  //     $group: {
+  //       _id: '$status',
+  //       totalBookings: {
+  //         $sum: 1
+  //       },
+  //       totalPassengers: {
+  //         $sum: '$quantity'
+  //       }
+  //     }
+  //   }
+  // ]
+
+
   const pipeline = [
     {
-      $group: {
-        _id: '$status',
-        totalBookings: {
-          $sum: 1
-        },
-        totalPassengers: {
-          $sum: '$quantity'
+      $addFields: {
+        userObjectId: {
+          $toObjectId: '$userId'
         }
       }
+    },
+    {
+      $lookup: {
+        from: 'user',
+        localField: 'userObjectId',
+        foreignField: '_id',
+        as: 'user'
+      }
     }
-  ]
+  ];
+
 
   const result = await bookingsCollection.aggregate(pipeline).toArray();
   // const result = await bookingsCollection.find().toArray();
