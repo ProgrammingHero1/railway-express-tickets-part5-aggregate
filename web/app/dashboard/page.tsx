@@ -8,12 +8,17 @@ import {
   Users,
 } from "lucide-react"
 
+import { OverviewStats } from "@/components/dashboard/overview-stats"
+import { loadDashboardSummary } from "@/lib/dashboard"
 import { getServerSession } from "@/lib/session"
 import { isStaffRole, type Role } from "@/lib/users"
 
 export const metadata: Metadata = {
   title: "Overview",
 }
+
+// Staff figures come from the live booking and train collections.
+export const dynamic = "force-dynamic"
 
 const cards: {
   href: string
@@ -67,6 +72,9 @@ export default async function DashboardPage() {
   const visibleCards = cards.filter((card) =>
     user ? card.roles.includes(user.role) : false
   )
+  const { summary, error } = isStaff
+    ? await loadDashboardSummary()
+    : { summary: null, error: null }
 
   return (
     <div className="mx-auto max-w-6xl">
@@ -79,12 +87,26 @@ export default async function DashboardPage() {
         </h1>
         <p className="mt-3 text-sm leading-6 text-navy/65">
           {isStaff
-            ? "Manage the railway from one place. Each area is being filled in one at a time, and you only see the areas your role can open."
+            ? "A live snapshot of tickets, revenue, and bookings across the network, plus shortcuts to the areas your role can open."
             : "Your Railway Express account. Open your bookings to review trips on this account."}
         </p>
       </div>
 
-      <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      {isStaff ? <OverviewStats summary={summary} error={error} /> : null}
+
+      {isStaff ? (
+        <h2 className="mt-8 font-heading text-xl font-semibold tracking-tight text-navy">
+          Shortcuts
+        </h2>
+      ) : null}
+
+      <div
+        className={
+          isStaff
+            ? "mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
+            : "mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
+        }
+      >
         {visibleCards.map((card) => {
           const Icon = card.icon
 
