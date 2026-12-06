@@ -31,17 +31,44 @@ bookingRouter.get(
 );
 
 bookingRouter.get('/agg', async (req, res) => {
+  // const pipeline = [
+  //   {
+  //     $match: {
+  //       status: 'CONFIRMED'
+  //     }
+  //   }, 
+  //   {
+  //     $sort: {
+  //       createdAt: -1
+  //     }
+  //   },
+  //   {
+  //     $project: {
+  //       _id: 0,
+  //       status: 1,
+  //       quantity: 1, 
+  //       createdAt: 1
+  //     }
+  //   },
+  //   {
+  //     $skip: 5
+  //   },
+  //   {
+  //     $limit: 5
+  //   }
+  // ]
+
+
   const pipeline = [
     {
-      $match: {
-        status: 'CONFIRMED'
-      }
-    }, 
-    {
-      $project: {
-        _id: 0,
-        status: 1,
-        quantity: 1
+      $group: {
+        _id: '$status',
+        totalBookings: {
+          $sum: 1
+        },
+        totalPassengers: {
+          $sum: '$quantity'
+        }
       }
     }
   ]
