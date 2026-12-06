@@ -30,116 +30,116 @@ bookingRouter.get(
   bookingController.listBookings
 );
 
-bookingRouter.get('/agg', async (req, res) => {
-  // const pipeline = [
-  //   {
-  //     $match: {
-  //       status: 'CONFIRMED'
-  //     }
-  //   }, 
-  //   {
-  //     $sort: {
-  //       createdAt: -1
-  //     }
-  //   },
-  //   {
-  //     $project: {
-  //       _id: 0,
-  //       status: 1,
-  //       quantity: 1, 
-  //       createdAt: 1
-  //     }
-  //   },
-  //   {
-  //     $skip: 5
-  //   },
-  //   {
-  //     $limit: 5
-  //   }
-  // ]
+// bookingRouter.get('/agg', requireRole('ADMIN'), async (req, res) => {
+//   // const pipeline = [
+//   //   {
+//   //     $match: {
+//   //       status: 'CONFIRMED'
+//   //     }
+//   //   }, 
+//   //   {
+//   //     $sort: {
+//   //       createdAt: -1
+//   //     }
+//   //   },
+//   //   {
+//   //     $project: {
+//   //       _id: 0,
+//   //       status: 1,
+//   //       quantity: 1, 
+//   //       createdAt: 1
+//   //     }
+//   //   },
+//   //   {
+//   //     $skip: 5
+//   //   },
+//   //   {
+//   //     $limit: 5
+//   //   }
+//   // ]
 
 
-  // const pipeline = [
-  //   {
-  //     $group: {
-  //       _id: '$status',
-  //       totalBookings: {
-  //         $sum: 1
-  //       },
-  //       totalPassengers: {
-  //         $sum: '$quantity'
-  //       }
-  //     }
-  //   }
-  // ]
+//   // const pipeline = [
+//   //   {
+//   //     $group: {
+//   //       _id: '$status',
+//   //       totalBookings: {
+//   //         $sum: 1
+//   //       },
+//   //       totalPassengers: {
+//   //         $sum: '$quantity'
+//   //       }
+//   //     }
+//   //   }
+//   // ]
 
 
-  const pipeline = [
-    {
-      $addFields: {
-        userObjectId: {
-          $toObjectId: '$userId'
-        }
-      }
-    },
+//   const pipeline = [
+//     {
+//       $addFields: {
+//         userObjectId: {
+//           $toObjectId: '$userId'
+//         }
+//       }
+//     },
 
-    {
-      $lookup: {
-        from: 'user',
-        localField: 'userObjectId',
-        foreignField: '_id',
-        as: 'user'
-      }
-    },
-    {
-      $unwind: '$user'
-    },
-    {
-      $addFields: {
-        trainObjectId: {
-          $toString: '$trainId'
-        }
-      }
-    },
-    {
-      $lookup: {
-        from: 'trains',
-        localField: 'trainObjectId',
-        foreignField: '_id',
-        as: 'train'
-      }
-    },
-    {
-      $unwind: '$train'
-    },
-    {
-      $project: {
-        _id: 1,
-        userId: 1,
-        userName: '$user.name',
-        trainId: 1,
-        trainObjectId: 1,
-        providerTransactionId: 1,
-        status: 1,
-        quantity: 1,
-        tickets: 1,
-        totalPaid: 1,
-        bookingReference: 1,
-        paymentSucceededAt: 1,
-        confirmedAt: 1,
-        refundNotice: 1,
-        createdAt: 1,
-        updatedAt: 1,
-        trainName: '$train.name'
-      }
-    }
-  ];
+//     {
+//       $lookup: {
+//         from: 'user',
+//         localField: 'userObjectId',
+//         foreignField: '_id',
+//         as: 'user'
+//       }
+//     },
+//     {
+//       $unwind: '$user'
+//     },
+//     {
+//       $addFields: {
+//         trainObjectId: {
+//           $toString: '$trainId'
+//         }
+//       }
+//     },
+//     {
+//       $lookup: {
+//         from: 'trains',
+//         localField: 'trainObjectId',
+//         foreignField: '_id',
+//         as: 'train'
+//       }
+//     },
+//     {
+//       $unwind: '$train'
+//     },
+//     {
+//       $project: {
+//         _id: 1,
+//         userId: 1,
+//         userName: '$user.name',
+//         trainId: 1,
+//         trainObjectId: 1,
+//         providerTransactionId: 1,
+//         status: 1,
+//         quantity: 1,
+//         tickets: 1,
+//         totalPaid: 1,
+//         bookingReference: 1,
+//         paymentSucceededAt: 1,
+//         confirmedAt: 1,
+//         refundNotice: 1,
+//         createdAt: 1,
+//         updatedAt: 1,
+//         trainName: '$train.name'
+//       }
+//     }
+//   ];
 
 
-  const result = await bookingsCollection.aggregate(pipeline).toArray();
-  // const result = await bookingsCollection.find().toArray();
-  res.send(result);
-})
+//   const result = await bookingsCollection.aggregate(pipeline).toArray();
+//   // const result = await bookingsCollection.find().toArray();
+//   res.send(result);
+// })
 
 
 
